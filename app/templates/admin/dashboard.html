@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fa-solid fa-chart-line me-2 text-primary"></i>Violation Dashboard</h2>
+    <a href="{{ url_for('admin.add_violation') }}" class="btn btn-success shadow-sm">
+        <i class="fa-solid fa-plus me-1"></i> Log Violation
+    </a>
+</div>
+
+<!-- Filter Section -->
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body bg-light rounded">
+        <form method="GET" action="{{ url_for('admin.dashboard') }}" class="row g-3 align-items-center">
+            <div class="col-auto">
+                <label for="status" class="col-form-label fw-bold">Filter by Status:</label>
+            </div>
+            <div class="col-auto">
+                <select name="status" id="status" class="form-select shadow-sm">
+                    <option value="">All</option>
+                    <option value="Unpaid" {% if current_status == 'Unpaid' %}selected{% endif %}>Unpaid</option>
+                    <option value="Paid" {% if current_status == 'Paid' %}selected{% endif %}>Paid</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-secondary">Apply Filter</button>
+            </div>
+            {% if current_status %}
+            <div class="col-auto">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Clear</a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID / QR</th>
+                    <th>Vehicle No.</th>
+                    <th>Violation</th>
+                    <th>Location</th>
+                    <th>Date</th>
+                    <th>Fine ($)</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for violation in violations.items %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            {% if violation.qr_code_path %}
+                            <a href="{{ url_for('static', filename='qrcodes/' + violation.qr_code_path) }}" target="_blank">
+                                <img src="{{ url_for('static', filename='qrcodes/' + violation.qr_code_path) }}" alt="QR" width="40" class="img-thumbnail me-2">
+                            </a>
+                            {% endif %}
+                            <small class="text-muted" title="{{ violation.id }}">{{ violation.id[:8] }}...</small>
+                        </div>
+                    </td>
+                    <td class="fw-bold">{{ violation.vehicle_number }}</td>
+                    <td>{{ violation.violation_type }}</td>
+                    <td>{{ violation.location }}</td>
+                    <td>{{ violation.date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td class="text-danger fw-bold">${{ "%.2f"|format(violation.fine_amount) }}</td>
+                    <td>
+                        {% if violation.status == 'Paid' %}
+                            <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fa-solid fa-check me-1"></i>Paid</span>
+                        {% else %}
+                            <span class="badge bg-danger px-3 py-2 rounded-pill"><i class="fa-solid fa-times me-1"></i>Unpaid</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.update_status', violation_id=violation.id) }}" class="d-inline">
+                            <input type="hidden" name="status" value="{{ 'Paid' if violation.status == 'Unpaid' else 'Unpaid' }}">
+                            <button type="submit" class="btn btn-sm btn-outline-{{ 'success' if violation.status == 'Unpaid' else 'warning' }}">
+                                Mark as {{ 'Paid' if violation.status == 'Unpaid' else 'Unpaid' }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">No violations found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if violations.pages > 1 %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not violations.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('admin.dashboard', page=violations.prev_num, status=current_status) }}">Previous</a>
+        </li>
+        {% for page_num in violations.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if violations.page == page_num %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.dashboard', page=page_num, status=current_status) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not violations.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('admin.dashboard', page=violations.next_num, status=current_status) }}">Next</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

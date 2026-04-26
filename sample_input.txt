@@ -1,0 +1,60 @@
+# Smart Traffic Violation Logger - Sample Input & Usage Guide
+
+## Step 1: Admin Login
+Navigate to: http://127.0.0.1:5000/
+Log in with the default admin credentials:
+- **Email:** vetri@smartlogger.com
+- **Password:** vetri1234
+
+---
+
+## Step 2: Logging Violations (Sample Data)
+Once logged into the dashboard, click on the **"Log Violation"** button. 
+Use the following test cases to populate your database:
+
+### Test Case 1: Speeding
+- **Vehicle Number:** TN-01-AB-1234
+- **Violation Type:** Speeding
+- **Location:** Mount Road Intersection
+- **Fine Amount:** 500.00
+- **Status:** Unpaid
+
+### Test Case 2: Signal Jump
+- **Vehicle Number:** KA-05-MN-9876
+- **Violation Type:** Red Light
+- **Location:** MG Road Signal
+- **Fine Amount:** 1000.00
+- **Status:** Paid
+
+### Test Case 3: No Helmet
+- **Vehicle Number:** MH-12-XY-4567
+- **Violation Type:** No Helmet
+- **Location:** Central Avenue
+- **Fine Amount:** 200.00
+- **Status:** Unpaid
+
+### Test Case 4: Wrong Way Driving
+- **Vehicle Number:** DL-04-CD-5555
+- **Violation Type:** Wrong Way
+- **Location:** Highway Exit 4
+- **Fine Amount:** 1500.00
+- **Status:** Unpaid
+
+---
+
+## Step 3: View Dashboard & QR Codes
+1. After adding the above violations, navigate back to the **Dashboard**.
+2. You will see a table listing all the violations.
+3. In the "ID / QR" column, click on the generated QR code thumbnail.
+4. The QR code links to the public status page for that specific violation.
+
+## Step 4: Public Status Check
+1. On the dashboard, you can hover over the QR code or click it to see the URL.
+2. The URL will look something like: `http://127.0.0.1:5000/violation/<uuid>`
+3. If you open that URL in a new incognito window (without being logged in), you will see the public status page that a violator would see after scanning their physical ticket.
+4. Note that if the status is "Unpaid", the page displays a red alert instructing them to pay the fine.
+
+## Step 5: Update Status
+1. From the admin dashboard, locate an "Unpaid" violation.
+2. Click the yellow **"Mark as Paid"** button in the Action column.
+3. The page will reload and the status badge will instantly change to a green "Paid" badge.

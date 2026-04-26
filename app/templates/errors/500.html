@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="display-1 fw-bold text-danger">500</h1>
+    <h2 class="mb-4">Internal Server Error</h2>
+    <p class="lead text-muted mb-5">Something went wrong on our end. Please try again later.</p>
+    <a href="{{ url_for('public.index') }}" class="btn btn-primary btn-lg">Return Home</a>
+</div>
+{% endblock %}
